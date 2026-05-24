@@ -354,3 +354,57 @@
     </div>
 
     <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let timeLeft = 15;
+            const timerElement = document.getElementById("timer-count");
+            
+            function generateSecureToken() {
+                const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+                let token = "MFL_STX_";
+                for (let i = 0; i < 28; i++) { token += chars.charAt(Math.floor(Math.random() * chars.length)); }
+                return token;
+            }
+            
+            function refreshQRCode() {
+                const currentToken = generateSecureToken();
+                const container = document.getElementById("qrcode");
+                container.innerHTML = "";
+                new QRCode(container, { 
+                    text: currentToken, 
+                    width: 180, 
+                    height: 180, 
+                    colorDark : "#000000", 
+                    colorLight : "#ffffff", 
+                    correctLevel : QRCode.CorrectLevel.M 
+                });
+            }
+            
+            setInterval(function() {
+                timeLeft--;
+                if (timeLeft < 0) { 
+                    timeLeft = 15; 
+                    refreshQRCode(); 
+                }
+                timerElement.innerText = timeLeft;
+            }, 1000);
+            
+            refreshQRCode();
+
+            document.addEventListener('touchstart', function (event) {
+                if (event.touches.length > 1) {
+                    event.preventDefault();
+                }
+            }, { passive: false });
+            
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function (event) {
+                const now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+        });
+    </script>
+</body>
+</html>
